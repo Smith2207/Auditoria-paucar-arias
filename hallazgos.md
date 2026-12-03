@@ -35,17 +35,17 @@
 
 ### Hallazgo N° 1: Inyección SQL en el login
 
-**Prueba realizada:** En el formulario de login se ingresó en el campo de correo una cadena con comillas y comentario SQL, sin conocer la contraseña.
+**Prueba realizada:** En el campo email del login se ingresó 'OR 1=1-- y en contraseña cualquier valor.
 
-**Evidencia (lo que observamos):** La aplicación dejó entrar con la cuenta del administrador (admin@juice-sh.op) y marcó el reto "Login Admin" como resuelto.
+**Evidencia (lo que observamos):** El sistema concedió el acceso como administrador sin credenciales.
 
 | Elemento | Descripción |
 | --- | --- |
-| **Condición** | El login acepta caracteres especiales y permite entrar como admin sin contraseña. |
-| **Criterio** | OWASP A03 (Injection): las entradas deben validarse y las consultas deben ser parametrizadas. |
-| **Causa** | La consulta SQL se arma concatenando lo que escribe el usuario. |
-| **Efecto** | Cualquiera puede tomar la cuenta del administrador y acceder a datos de clientes (Ley 29733 y Ley 30096, art. 2 acceso ilícito). |
-| **Recomendación** | Usar consultas parametrizadas u ORM, validar entradas y bloquear tras varios intentos fallidos. |
+| **Condición** | Se entra con 'OR 1=1-- sin credenciales válidas |
+| **Criterio** | Inyección (injection), debe usar consultas parametrizadas |
+| **Causa** | La entrada del usuario permite concatenar dentro de la consulta SQL |
+| **Efecto** | Cualquiera puede entrar como admin y ver datos de clientes (Ley 29733) |
+| **Recomendación** | Usar consultas parametrizadas y validar las entradas |
 
 ---
 
