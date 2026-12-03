@@ -44,7 +44,7 @@
 | **Condición** | Se entra con 'OR 1=1-- sin credenciales válidas |
 | **Criterio** | Inyección (injection), debe usar consultas parametrizadas |
 | **Causa** | La entrada del usuario permite concatenar dentro de la consulta SQL |
-| **Efecto** | Cualquiera puede entrar como admin y ver datos de clientes (Ley 29733) |
+| **Efecto** | Cualquiera puede entrar como admin y ver datos de clientes |
 | **Recomendación** | Usar consultas parametrizadas y validar las entradas |
 
 ---
@@ -62,7 +62,7 @@
 | **Condición** | Se entra al panel admin solo escribiendo la ruta |
 | **Criterio** | Control de acceso roto (broken access control), debe validar el rol en el servidor |
 | **Causa** | La ruta solo está oculta en el menú, no protegida |
-| **Efecto** | Se ven correos y datos de los usuarios (Ley 29733) |
+| **Efecto** | Se ven correos y datos de los usuarios |
 | **Recomendación** | Validar permisos en el servidor en cada petición |
 
 ### Hallazgo N° 3 : XSS en el buscador
@@ -118,15 +118,15 @@
 | **Condición** | Se cambia la contraseña de otro usuario con solo una pregunta |
 | **Criterio** | Fallas de autenticación, debe usar token o MFA |
 | **Causa** | La pregunta de seguridad es fácil de averiguar |
-| **Efecto** | Se pueden robar cuentas de otros usuarios (Ley 30096) |
+| **Efecto** | Se pueden robar cuentas de otros usuarios |
 | **Recomendación** | Usar enlace con token al correo y MFA |
 
 ---
 
 ## 5. Lista de cotejo (antes de entregar)
 
-- [x] Cada hallazgo describe en texto la prueba y lo que se observó
-- [x] Cada hallazgo está clasificado en una categoría OWASP
-- [x] Cada hallazgo tiene una recomendación concreta (un control)
-- [x] Se completó la tabla resumen con la severidad de cada uno
-- [x] Se menciona al menos una implicancia legal (Ley 29733 o 30096)
+- [ ] Cada hallazgo describe en texto la prueba y lo que se observó
+- [ ] Cada hallazgo está clasificado en una categoría OWASP
+- [ ] Cada hallazgo tiene una recomendación concreta (un control)
+- [ ] Se completó la tabla resumen con la severidad de cada uno
+- [ ] Se menciona al menos una implicancia legal
