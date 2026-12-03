@@ -51,75 +51,75 @@
 
 ## 4. Tus hallazgos (llena uno por cada prueba)
 
-### Hallazgo N° 2 : Sección de administración accesible por URL
+### Hallazgo N° 2 : Acceso a la sección de administración
 
-**Prueba realizada:** Con sesión iniciada se escribió directamente la ruta /#/administration en el navegador.
+**Prueba realizada:** Logueado como admin se escribió en la URL /#/administration.
 
-**Evidencia (lo que observamos):** Se abrió el panel de administración aunque no aparece en el menú. Se ven los usuarios registrados y los comentarios de clientes.
-
-| Elemento | Descripción |
-| --- | --- |
-| **Condición** | El panel admin solo está "oculto" en el menú, pero se abre por URL. |
-| **Criterio** | OWASP A01 (Broken Access Control): los permisos se validan en el servidor, no ocultando rutas. |
-| **Causa** | No hay control de roles en el backend para esa ruta. |
-| **Efecto** | Exposición de correos de usuarios y datos de clientes (Ley 29733). |
-| **Recomendación** | Validar el rol en el servidor en cada petición y aplicar mínimo privilegio. |
-
-### Hallazgo N° 3 : DOM XSS en el buscador
-
-**Prueba realizada:** En la barra de búsqueda se ingresó código HTML/JavaScript en lugar de un producto.
-
-**Evidencia (lo que observamos):** El navegador ejecutó el script y apareció una alerta con el texto "xss".
+**Evidencia (lo que observamos):** Se abrió el panel admin con la lista de usuarios y comentarios.
 
 | Elemento | Descripción |
 | --- | --- |
-| **Condición** | El buscador muestra en la página lo que escribe el usuario sin filtrarlo. |
-| **Criterio** | OWASP A03 (Injection – XSS): toda salida debe escaparse antes de mostrarse. |
-| **Causa** | No se escapa la entrada y no hay política CSP. |
-| **Efecto** | Se podría robar la sesión de otro usuario o modificar la página. |
-| **Recomendación** | Escapar/sanitizar la entrada y configurar Content-Security-Policy. |
+| **Condición** | Se entra al panel admin solo escribiendo la ruta |
+| **Criterio** | Control de acceso roto (broken access control), debe validar el rol en el servidor |
+| **Causa** | La ruta solo está oculta en el menú, no protegida |
+| **Efecto** | Se ven correos y datos de los usuarios (Ley 29733) |
+| **Recomendación** | Validar permisos en el servidor en cada petición |
 
-### Hallazgo N° 4 : robots.txt expone el directorio /ftp
+### Hallazgo N° 3 : XSS en el buscador
 
-**Prueba realizada:** Se abrió http://localhost:3000/robots.txt.
+**Prueba realizada:** En el buscador se ingresó un código HTML con JavaScript.
 
-**Evidencia (lo que observamos):** El archivo muestra "Disallow: /ftp", lo que revela una carpeta interna con documentos.
-
-| Elemento | Descripción |
-| --- | --- |
-| **Condición** | robots.txt lista una ruta sensible y esta es accesible. |
-| **Criterio** | OWASP A05 (Security Misconfiguration): no exponer rutas internas. |
-| **Causa** | Se usa robots.txt para "ocultar" en vez de proteger la carpeta. |
-| **Efecto** | Facilita al atacante encontrar archivos internos de la empresa. |
-| **Recomendación** | Quitar rutas sensibles de robots.txt y proteger /ftp con autenticación. |
-
-### Hallazgo N° 5 : API /api/products expone datos sin autenticación
-
-**Prueba realizada:** Se abrió http://localhost:3000/api/products sin iniciar sesión.
-
-**Evidencia (lo que observamos):** La API devolvió todo el catálogo en JSON con campos internos (deluxePrice, createdAt, deletedAt).
+**Evidencia (lo que observamos):** El navegador ejecutó el script y mostró una alerta "xss".
 
 | Elemento | Descripción |
 | --- | --- |
-| **Condición** | El endpoint responde sin autenticación y con más datos de los necesarios. |
-| **Criterio** | OWASP A01 (Broken Access Control): exponer solo lo necesario. |
-| **Causa** | La API devuelve el objeto completo de la base de datos. |
-| **Efecto** | Permite mapear la aplicación y ver información interna. |
-| **Recomendación** | Filtrar campos en la respuesta y exigir autenticación donde corresponda. |
+| **Condición** | El buscador ejecuta el código que escribe el usuario |
+| **Criterio** | Inyección (XSS), debe escapar la entrada |
+| **Causa** | La entrada se muestra en la página sin filtrar |
+| **Efecto** | Se puede robar la sesión de otros usuarios |
+| **Recomendación** | Escapar la entrada y usar CSP |
 
-### Hallazgo N° 6 : Reseteo de contraseña por pregunta de seguridad
+### Hallazgo N° 4 : robots.txt expone /ftp
 
-**Prueba realizada:** En "Forgot Password" se escribió el correo de otro usuario (Bender) y se respondió su pregunta de seguridad.
+**Prueba realizada:** Se ingresó a localhost:3000/robots.txt.
 
-**Evidencia (lo que observamos):** Se cambió la contraseña de Bender sin conocer la anterior y se resolvió el reto "Reset Bender's Password". Además, la app muestra la pregunta de cualquier cuenta solo con el correo.
+**Evidencia (lo que observamos):** El archivo muestra Disallow: /ftp, una carpeta interna.
 
 | Elemento | Descripción |
 | --- | --- |
-| **Condición** | La recuperación depende solo de una pregunta con respuesta fácil de averiguar. |
-| **Criterio** | OWASP A07 (Authentication Failures): la recuperación debe usar token temporal o MFA. |
-| **Causa** | Preguntas de seguridad como único factor de verificación. |
-| **Efecto** | Toma de cuentas ajenas, incluida la del admin (Ley 30096, art. 2 y Ley 29733). |
-| **Recomendación** | Enviar enlace con token temporal al correo y agregar MFA. |
+| **Condición** | robots.txt revela una ruta interna |
+| **Criterio** | Configuración insegura (security misconfiguration), no exponer rutas |
+| **Causa** | Se usa robots.txt para ocultar en vez de proteger |
+| **Efecto** | Se pueden encontrar archivos internos de la empresa |
+| **Recomendación** | Quitar la ruta de robots.txt y proteger /ftp |
+
+### Hallazgo N° 5 : API expone datos sin login
+
+**Prueba realizada:** Se ingresó a localhost:3000/api/products sin iniciar sesión.
+
+**Evidencia (lo que observamos):** La API devolvió todos los productos en JSON con campos internos.
+
+| Elemento | Descripción |
+| --- | --- |
+| **Condición** | La API responde sin autenticación |
+| **Criterio** | Control de acceso roto, debe pedir autenticación |
+| **Causa** | La API devuelve el objeto completo de la base de datos |
+| **Efecto** | Se ve información interna de la aplicación |
+| **Recomendación** | Pedir autenticación y mostrar solo los campos necesarios |
+
+### Hallazgo N° 6 : Reseteo de contraseña de Bender
+
+**Prueba realizada:** En Forgot Password se puso el correo de Bender y se respondió su pregunta de seguridad.
+
+**Evidencia (lo que observamos):** Se cambió la contraseña de Bender sin saber la anterior.
+
+| Elemento | Descripción |
+| --- | --- |
+| **Condición** | Se cambia la contraseña de otro usuario con solo una pregunta |
+| **Criterio** | Fallas de autenticación, debe usar token o MFA |
+| **Causa** | La pregunta de seguridad es fácil de averiguar |
+| **Efecto** | Se pueden robar cuentas de otros usuarios (Ley 30096) |
+| **Recomendación** | Usar enlace con token al correo y MFA |
 
 ---
 
